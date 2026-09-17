@@ -5,8 +5,13 @@
 import io, os, json
 import catalogue as C
 from fiches import FICHES
+import pages_legales as L
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "istore-dakar")
+
+# URL live du site. Sert aux balises Open Graph, aux cartes Twitter, au sitemap
+# et au robots.txt. Une seule source : la changer ici suffit si le domaine bouge.
+BASE = "https://falilouthiane28-cloud.github.io/PROJET-APPLE"
 
 # ---------------------------------------------------------------- silhouettes
 SIL = {
@@ -115,8 +120,17 @@ HEAD = '''<!DOCTYPE html>
 <meta property="og:title" content="{titre}">
 <meta property="og:description" content="{meta}">
 <meta property="og:type" content="website">
-<!-- DEPLOY STEP : remplacer par l'URL live -->
-<meta property="og:url" content="https://REMPLACER-AU-DEPLOIEMENT/{fichier}">
+<meta property="og:site_name" content="iStore Tech Dakar">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="{base}/{fichier}">
+<meta property="og:image" content="{base}/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="iStore Tech Dakar, neuf scellé livré demain">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{titre}">
+<meta name="twitter:description" content="{meta}">
+<meta name="twitter:image" content="{base}/assets/og-image.jpg">
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -131,12 +145,14 @@ if(!t)t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
 document.documentElement.setAttribute("data-theme",t);}}catch(e){{}}}})();
 </script>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/consentement-cookies.css">
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
 <script src="assets/catalogue.js" defer></script>
 <script src="assets/site.js" defer></script>
 <script src="assets/shop.js" defer></script>
+<script src="assets/consentement-cookies.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -267,8 +283,9 @@ FOOTER = '''<footer class="foot">
       <div>
         <h4>Légal</h4>
         <ul>
-          <li><a href="#">Mentions légales</a></li>
-          <li><a href="#">Conditions de vente</a></li>
+          <li><a href="politique-confidentialite.html">Politique de confidentialité</a></li>
+          <li><a href="politique-cookies.html">Politique de cookies</a></li>
+          <li><button type="button" class="cc-lien-gerer" onclick="ouvrirPreferencesCookies()">Gérer mes cookies</button></li>
         </ul>
       </div>
     </div>
@@ -626,6 +643,48 @@ def faq_html():
     return "\n".join(CARTE_Q % (esc(q), esc(r)) for q, r in QUESTIONS)
 
 
+def ecrire_seo():
+    """robots.txt et sitemap.xml. Le sitemap ne liste que les pages publiques
+       indexables : l'accueil et les six pages categorie. produit.html se sert
+       d'un parametre ?id= et n'existe pas comme URL propre ; panier et favoris
+       n'ont aucune valeur de recherche."""
+    io.open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8", newline="\n").write(
+        "User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % BASE)
+
+    urls = [("index.html", "1.0")] + [(u, "0.8") for k, n, u in C.CATS]
+    corps = "".join(
+        '  <url><loc>%s/%s</loc><changefreq>weekly</changefreq><priority>%s</priority></url>\n' % (BASE, u, p)
+        for u, p in urls)
+    io.open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8", newline="\n").write(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + corps + '</urlset>\n')
+
+
+def ecrire_og():
+    """Image de partage 1200x630 pour Open Graph et Twitter. Recadree depuis
+       l'affiche du heros, qui est un studio blanc lumineux : bon fond de carte
+       de partage. Regeneree a chaque build pour rester alignee sur l'affiche."""
+    try:
+        from PIL import Image
+        src = os.path.join(OUT, "assets", "hero-ending.jpg")
+        with Image.open(src) as im:
+            im = im.convert("RGB")
+            w, h = im.size
+            cible = 1200 / 630
+            if w / h > cible:            # trop large : on rogne les cotes
+                nw = int(h * cible)
+                im = im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+            else:                        # trop haut : on rogne haut et bas
+                nh = int(w / cible)
+                im = im.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
+            im = im.resize((1200, 630), Image.LANCZOS)
+            im.save(os.path.join(OUT, "assets", "og-image.jpg"), quality=82, optimize=True)
+        print("%-24s 1200x630" % "assets/og-image.jpg")
+    except Exception as e:
+        print("og-image non generee (%s). Les balises la pointent quand meme." % e)
+
+
 def main():
     # ---- catalogue.js
     idx = dict((p["id"], js_produit(p)) for p in C.PRODUITS)
@@ -641,7 +700,7 @@ def main():
     for k, nom, url in C.CATS:
         m = PAGES_META[k]
         prods = C.par_cat(k)
-        page = (HEAD.format(titre=esc(nom)+" · iStore Tech Dakar", meta=esc(m["meta"]), fichier=url)
+        page = (HEAD.format(titre=esc(nom)+" · iStore Tech Dakar", meta=esc(m["meta"]), fichier=url, base=BASE)
                 + HEADER.format(nav=nav_html(url), menu=menu_html(url))
                 + CAT_TPL.format(nom=esc(nom), kicker=m["kicker"], h1=esc(m["h1"]),
                                  lede=esc(m["lede"]), n=len(prods),
@@ -657,18 +716,27 @@ def main():
         ("panier.html","Mon panier","panier","Ton panier iStore Tech. Tu confirmes la commande sur WhatsApp et tu paies à la livraison."),
         ("favoris.html","Mes favoris","favoris","Les produits que tu as mis de côté chez iStore Tech Dakar."),
     ]:
-        page = (HEAD.format(titre=esc(nom)+" · iStore Tech Dakar", meta=esc(meta), fichier=fichier)
+        page = (HEAD.format(titre=esc(nom)+" · iStore Tech Dakar", meta=esc(meta), fichier=fichier, base=BASE)
                 + HEADER.format(nav=nav_html(fichier), menu=menu_html(fichier))
                 + SIMPLE_TPL.format(nom=esc(nom), hote=hote, final=FINAL)
                 + FOOTER.format(wa=C.WA))
         io.open(os.path.join(OUT,fichier),"w",encoding="utf-8",newline="").write(page)
         print("%-24s dynamique" % fichier)
 
+    # ---- pages legales
+    for fichier, nom, meta, corps in L.PAGES:
+        page = (HEAD.format(titre=esc(nom)+" · iStore Tech Dakar", meta=esc(meta), fichier=fichier, base=BASE)
+                + HEADER.format(nav=nav_html(fichier), menu=menu_html(fichier))
+                + corps.format(maj=L.MAJ)
+                + FOOTER.format(wa=C.WA))
+        io.open(os.path.join(OUT,fichier),"w",encoding="utf-8",newline="").write(page)
+        print("%-24s legale" % fichier)
+
     # ---- accueil
     tops = [p for p in C.PRODUITS if p["top"]]
     accueil = (HEAD.format(titre=u"iStore Tech Dakar \u00b7 Neuf, scell\u00e9, livr\u00e9 demain.",
                            meta=u"iPhone, Samsung, PlayStation, Switch et MacBook \u00e0 Dakar. Neufs et scell\u00e9s, livraison 24h partout au S\u00e9n\u00e9gal, paiement \u00e0 la r\u00e9ception par Wave, Orange Money ou esp\u00e8ces.",
-                           fichier="index.html")
+                           fichier="index.html", base=BASE)
                + HEADER.format(nav=nav_html("index.html"), menu=menu_html("index.html"))
                + INDEX_TPL.format(n=len(C.PRODUITS), cats=cartes_categories(),
                                   tops="\n".join(carte(p) for p in tops),
@@ -677,6 +745,10 @@ def main():
                + FOOTER.format(wa=C.WA))
     io.open(os.path.join(OUT, "index.html"), "w", encoding="utf-8", newline="").write(accueil)
     print("%-24s %2d en vitrine" % ("index.html", len(tops)))
+
+    # ---- SEO et image de partage
+    ecrire_seo()
+    ecrire_og()
 
     print("\n%d produits au catalogue." % len(C.PRODUITS))
     sans = [p["nom"] for p in C.PRODUITS if not p["img"]]

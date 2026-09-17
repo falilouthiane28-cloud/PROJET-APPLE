@@ -10,8 +10,17 @@
 <meta property="og:title" content="iPhone &amp; Apple · iStore Tech Dakar">
 <meta property="og:description" content="iPhone 16, 16 Pro, 16 Pro Max, Apple Watch et iPad à Dakar. Neufs et scellés, paiement à la réception, livraison 24h.">
 <meta property="og:type" content="website">
-<!-- DEPLOY STEP : remplacer par l'URL live -->
-<meta property="og:url" content="https://REMPLACER-AU-DEPLOIEMENT/iphone-apple.html">
+<meta property="og:site_name" content="iStore Tech Dakar">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://falilouthiane28-cloud.github.io/PROJET-APPLE/iphone-apple.html">
+<meta property="og:image" content="https://falilouthiane28-cloud.github.io/PROJET-APPLE/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="iStore Tech Dakar, neuf scellé livré demain">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="iPhone &amp; Apple · iStore Tech Dakar">
+<meta name="twitter:description" content="iPhone 16, 16 Pro, 16 Pro Max, Apple Watch et iPad à Dakar. Neufs et scellés, paiement à la réception, livraison 24h.">
+<meta name="twitter:image" content="https://falilouthiane28-cloud.github.io/PROJET-APPLE/assets/og-image.jpg">
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,12 +35,14 @@ if(!t)t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
 document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
 </script>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/consentement-cookies.css">
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
 <script src="assets/catalogue.js" defer></script>
 <script src="assets/site.js" defer></script>
 <script src="assets/shop.js" defer></script>
+<script src="assets/consentement-cookies.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -275,8 +286,9 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
       <div>
         <h4>Légal</h4>
         <ul>
-          <li><a href="#">Mentions légales</a></li>
-          <li><a href="#">Conditions de vente</a></li>
+          <li><a href="politique-confidentialite.html">Politique de confidentialité</a></li>
+          <li><a href="politique-cookies.html">Politique de cookies</a></li>
+          <li><button type="button" class="cc-lien-gerer" onclick="ouvrirPreferencesCookies()">Gérer mes cookies</button></li>
         </ul>
       </div>
     </div>

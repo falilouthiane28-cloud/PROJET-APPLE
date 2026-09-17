@@ -1,0 +1,193 @@
+/* iStore Tech : bandeau de consentement aux cookies.
+   Surface noire, texte blanc, boutons blancs geometriques, dans les deux themes :
+   c'est un composant de marque volontairement constant, pas une surface de page.
+   Tout est prefixe .cc- pour ne rien toucher d'autre. Contrastes : blanc sur noir
+   21:1, noir sur blanc 21:1, tres au-dessus du plancher 4,5:1. */
+
+.cc-bandeau,
+.cc-modale{
+  --cc-noir:#000000;
+  --cc-blanc:#FFFFFF;
+  --cc-gris:#B9B9B9;            /* texte secondaire : 8,9:1 sur noir */
+  --cc-trait:rgba(255,255,255,.22);
+  font-family:"Satoshi",system-ui,sans-serif;
+  box-sizing:border-box;
+}
+.cc-bandeau *,
+.cc-modale *{box-sizing:border-box}
+
+/* ---------------------------------------------------------------- bandeau bas */
+.cc-bandeau{
+  position:fixed;
+  left:0; right:0; bottom:0;
+  z-index:9000;
+  background:var(--cc-noir);
+  color:var(--cc-blanc);
+  border-top:1px solid var(--cc-trait);
+  padding:20px clamp(16px,4vw,40px);
+  padding-bottom:calc(20px + env(safe-area-inset-bottom));
+  padding-left:calc(clamp(16px,4vw,40px) + env(safe-area-inset-left));
+  padding-right:calc(clamp(16px,4vw,40px) + env(safe-area-inset-right));
+  display:flex;
+  gap:20px 32px;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  animation:cc-entree .28s ease both;
+}
+@keyframes cc-entree{ from{transform:translateY(100%)} to{transform:translateY(0)} }
+
+.cc-bandeau-texte{ flex:1 1 320px; min-width:min(100%,280px) }
+.cc-bandeau-titre{
+  font-family:"Clash Display","Satoshi",sans-serif;
+  font-weight:600;
+  font-size:1.05rem;
+  letter-spacing:-.02em;
+  margin:0 0 6px;
+}
+.cc-bandeau-texte p{
+  margin:0;
+  font-size:.9rem;
+  line-height:1.5;
+  color:var(--cc-gris);
+  max-width:70ch;
+}
+.cc-bandeau-texte a{ color:var(--cc-blanc); text-decoration:underline; text-underline-offset:2px }
+
+/* rangee de boutons : les trois strictement egaux */
+.cc-actions{
+  display:flex;
+  gap:12px;
+  flex:0 0 auto;
+  flex-wrap:wrap;
+}
+.cc-btn{
+  font:inherit;
+  font-weight:700;
+  font-size:.9rem;
+  line-height:1;
+  min-height:44px;
+  padding:0 20px;
+  border:1.5px solid var(--cc-blanc);
+  border-radius:0;                 /* geometrique, pas d'arrondi bootstrap */
+  cursor:pointer;
+  flex:1 1 auto;
+  min-width:140px;
+  transition:background .16s ease,color .16s ease;
+}
+/* Les trois boutons de premier niveau ont exactement le meme poids visuel :
+   meme fond blanc, meme texte noir, meme taille. Refuser = accepter, un clic. */
+.cc-btn-accepter,
+.cc-btn-refuser,
+.cc-btn-personnaliser{
+  background:var(--cc-blanc);
+  color:var(--cc-noir);
+}
+.cc-btn-accepter:hover,
+.cc-btn-refuser:hover,
+.cc-btn-personnaliser:hover{ background:var(--cc-gris) }
+.cc-btn:focus-visible{ outline:2px solid var(--cc-blanc); outline-offset:3px }
+
+/* ------------------------------------------------------------------- modale */
+.cc-modale-fond{
+  position:fixed; inset:0;
+  z-index:9100;
+  background:rgba(0,0,0,.62);
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  padding:0;
+  animation:cc-fondu .2s ease both;
+}
+@keyframes cc-fondu{ from{opacity:0} to{opacity:1} }
+
+.cc-modale{
+  background:var(--cc-noir);
+  color:var(--cc-blanc);
+  width:100%;
+  max-width:640px;
+  max-height:90vh;
+  overflow:auto;
+  border:1px solid var(--cc-trait);
+  border-bottom:none;
+  padding:28px clamp(20px,4vw,36px);
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  animation:cc-monte .28s ease both;
+}
+@keyframes cc-monte{ from{transform:translateY(24px);opacity:.4} to{transform:translateY(0);opacity:1} }
+
+@media (min-width:720px){
+  .cc-modale-fond{ align-items:center; padding:24px }
+  .cc-modale{ border-bottom:1px solid var(--cc-trait) }
+}
+
+.cc-modale-titre{
+  font-family:"Clash Display","Satoshi",sans-serif;
+  font-weight:600; font-size:1.35rem; letter-spacing:-.02em;
+  margin:0 0 6px;
+}
+.cc-modale-intro{ margin:0 0 20px; color:var(--cc-gris); font-size:.92rem; line-height:1.55; max-width:70ch }
+
+.cc-cat{
+  border-top:1px solid var(--cc-trait);
+  padding:18px 0;
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+  justify-content:space-between;
+}
+.cc-cat-texte h3{ margin:0 0 4px; font-size:1rem; font-weight:700 }
+.cc-cat-texte p{ margin:0; font-size:.86rem; line-height:1.5; color:var(--cc-gris); max-width:60ch }
+.cc-cat-note{ display:inline-block; margin-top:6px; font-family:"JetBrains Mono",monospace; font-size:.7rem; letter-spacing:.06em; color:var(--cc-gris) }
+
+/* interrupteur : un vrai <button role="switch"> */
+.cc-switch{
+  flex:0 0 auto;
+  width:52px; height:30px;
+  border:1.5px solid var(--cc-blanc);
+  border-radius:999px;
+  background:transparent;
+  position:relative;
+  cursor:pointer;
+  padding:0;
+  transition:background .18s ease;
+}
+.cc-switch::after{
+  content:"";
+  position:absolute; top:3px; left:3px;
+  width:22px; height:22px;
+  border-radius:50%;
+  background:var(--cc-blanc);
+  transition:transform .18s ease;
+}
+.cc-switch[aria-checked="true"]{ background:var(--cc-blanc) }
+.cc-switch[aria-checked="true"]::after{ transform:translateX(22px); background:var(--cc-noir) }
+.cc-switch[disabled]{ opacity:.5; cursor:not-allowed }
+.cc-switch:focus-visible{ outline:2px solid var(--cc-blanc); outline-offset:3px }
+
+.cc-modale-pied{
+  display:flex; gap:12px; flex-wrap:wrap;
+  margin-top:24px;
+}
+.cc-modale-pied .cc-btn{ flex:1 1 auto }
+.cc-btn-secondaire{ background:transparent; color:var(--cc-blanc) }
+.cc-btn-secondaire:hover{ background:rgba(255,255,255,.12) }
+
+/* lien discret de reouverture, pose dans le pied de page du site */
+.cc-lien-gerer{
+  background:none; border:none; padding:0; margin:0;
+  font:inherit; color:inherit; cursor:pointer;
+  text-decoration:underline; text-underline-offset:2px;
+}
+
+@media (max-width:520px){
+  .cc-bandeau{ flex-direction:column; align-items:stretch; gap:16px }
+  .cc-actions{ width:100% }
+  .cc-btn{ flex:1 1 100% }
+}
+
+/* mouvement reduit : on coupe les glissements, on garde l'apparition immediate */
+@media (prefers-reduced-motion:reduce){
+  .cc-bandeau,.cc-modale,.cc-modale-fond{ animation:none }
+  .cc-switch,.cc-switch::after,.cc-btn{ transition:none }
+}
