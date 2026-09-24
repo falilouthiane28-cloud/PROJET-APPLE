@@ -312,9 +312,9 @@ CAT_TPL = '''<main id="main" tabindex="-1">
 
 <hr class="rule">
 
-<section class="sec sec-paper">
+<section class="sec sec-paper sec-grid">
   <div class="wrap">
-    <div class="grid st">
+    <div class="grid">
 {cartes}
     </div>
     <p class="pnote mono">Prix à partir de, hors options. Le prix exact dépend de la capacité et du coloris : choisis-les sur la fiche, ou demande sur WhatsApp.</p>
@@ -328,10 +328,7 @@ CAT_TPL = '''<main id="main" tabindex="-1">
 
 SIMPLE_TPL = '''<main id="main" tabindex="-1">
 <section class="phead phead-court">
-  <div class="wrap">
-    <nav class="crumb" aria-label="Fil d'Ariane">
-      <a href="index.html">Accueil</a> <span aria-hidden="true">/</span> <span>{nom}</span>
-    </nav>
+  <div class="wrap">{crumb}
   </div>
 </section>
 <section class="sec sec-paper">
@@ -482,6 +479,8 @@ INDEX_TPL = """<main id="main" tabindex="-1">
 
     </div>
 
+    <a class="saut" href="#categories">Passer au catalogue<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 2v8M2.5 6.5L6 10l3.5-3.5"/></svg></a>
+
     <div class="still">
       <img class="stillimg" src="assets/hero-ending.jpg" alt="" width="1920" height="1080" fetchpriority="high">
       <div class="stillin">
@@ -501,7 +500,33 @@ INDEX_TPL = """<main id="main" tabindex="-1">
 
 <hr class="rule">
 
-<section class="sec" id="comment">
+<section class="sec sec-alt" id="categories">
+  <div class="wrap">
+    <div class="head rise">
+      <span class="kick">Catalogue</span>
+      <h2>Ce qu'on garde en boutique.</h2>
+      <p>Six familles, {n} références. Tout est neuf et scellé, sauf mention contraire écrite sur la fiche.</p>
+    </div>
+    <div class="cats st">
+{cats}
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-paper" id="selection">
+  <div class="wrap">
+    <div class="head rise">
+      <span class="kick">Sélection</span>
+      <h2>Ce qui part le plus vite.</h2>
+      <p>Un aperçu. Le catalogue complet est dans les pages par famille.</p>
+    </div>
+    <div class="grid">
+{tops}
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-alt" id="comment">
   <div class="wrap">
     <div class="head rise">
       <span class="kick">Comment ça marche</span>
@@ -526,32 +551,6 @@ INDEX_TPL = """<main id="main" tabindex="-1">
       <span class="paie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13c3-4 6 4 9 0s6-4 9 0"/></svg>Wave</span>
       <span class="paie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>Orange Money</span>
       <span class="paie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>Espèces à la livraison</span>
-    </div>
-  </div>
-</section>
-
-<section class="sec sec-alt" id="categories">
-  <div class="wrap">
-    <div class="head rise">
-      <span class="kick">Catalogue</span>
-      <h2>Ce qu'on garde en boutique.</h2>
-      <p>Six familles, {n} références. Tout est neuf et scellé, sauf mention contraire écrite sur la fiche.</p>
-    </div>
-    <div class="cats st">
-{cats}
-    </div>
-  </div>
-</section>
-
-<section class="sec sec-paper" id="selection">
-  <div class="wrap">
-    <div class="head rise">
-      <span class="kick">Sélection</span>
-      <h2>Ce qui part le plus vite.</h2>
-      <p>Un aperçu. Le catalogue complet est dans les pages par famille.</p>
-    </div>
-    <div class="grid st">
-{tops}
     </div>
   </div>
 </section>
@@ -716,9 +715,15 @@ def main():
         ("panier.html","Mon panier","panier","Ton panier iStore Tech. Tu confirmes la commande sur WhatsApp et tu paies à la livraison."),
         ("favoris.html","Mes favoris","favoris","Les produits que tu as mis de côté chez iStore Tech Dakar."),
     ]:
+        # La fiche produit ecrit son propre fil d'Ariane, categorie comprise :
+        # celui du gabarit faisait un doublon "Accueil / Fiche produit" au-dessus.
+        crumb = "" if hote == "produit" else (
+            '\n    <nav class="crumb" aria-label="Fil d\'Ariane">\n'
+            '      <a href="index.html">Accueil</a> <span aria-hidden="true">/</span> <span>%s</span>\n'
+            '    </nav>' % esc(nom))
         page = (HEAD.format(titre=esc(nom)+" · iStore Tech Dakar", meta=esc(meta), fichier=fichier, base=BASE)
                 + HEADER.format(nav=nav_html(fichier), menu=menu_html(fichier))
-                + SIMPLE_TPL.format(nom=esc(nom), hote=hote, final=FINAL)
+                + SIMPLE_TPL.format(hote=hote, final=FINAL, crumb=crumb)
                 + FOOTER.format(wa=C.WA))
         io.open(os.path.join(OUT,fichier),"w",encoding="utf-8",newline="").write(page)
         print("%-24s dynamique" % fichier)

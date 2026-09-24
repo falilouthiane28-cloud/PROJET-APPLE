@@ -199,7 +199,13 @@ function film(){
     var r = plate.getBoundingClientRect();
     var w = Math.round(r.width), h = Math.round(r.height);
     if (!w || !h) return;
-    cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    var cw = Math.round(w * d), ch = Math.round(h * d);
+    /* Sur telephone, la barre d'adresse qui se replie envoie un resize a chaque
+       defilement, alors que le film (en vh statiques) ne change pas de taille.
+       Reaffecter width vide et realloue le canvas : on ne le fait que si la
+       taille a vraiment change, sinon on remesure seulement la zone. */
+    if (cv.width === cw && cv.height === ch && indexAffiche !== -1){ mesureZone(); return }
+    cv.width = cw; cv.height = ch;
     // Un canvas opaque jamais peint est NOIR. On le peint donc à la couleur de
     // la page avant toute chose, sinon un héros sans images vire au noir.
     ctx.fillStyle = PAGE;
@@ -304,21 +310,35 @@ function film(){
     var id    = el.id;
     var dernier = (i === scenes.length - 1);
 
-    // la regle graduee se trace pendant l'entree
+    // la regle graduee se trace pendant l'entree ; la scene 1 est deja entree
+    // au chargement, sa regle est donc tracee d'emblee
     if (rl && rl.getTotalLength){
       var L = rl.getTotalLength();
-      gsap.set(rl, { strokeDasharray: L, strokeDashoffset: L });
+      gsap.set(rl, { strokeDasharray: L, strokeDashoffset: i === 0 ? 0 : L });
     }
 
     var tl = gsap.timeline({ scrollTrigger: fenetre(a, b) });
+
+    /* La scene 1 est jouee par ouvertureScene1 au chargement. Lui redonner ici
+       une entree en scrub, c'etait deux animations sur les memes lignes : le
+       titre deja pose repartait sous son masque au premier cran de molette,
+       puis remontait. On garde l'unite d'entree, vide, pour que le palier et
+       la sortie restent aux memes positions de defilement. */
+    if (i === 0){
+      gsap.set(el, { opacity: 1 });
+      tl.to({}, { duration: 1 });
+      tl.to({}, { duration: 3 });
+      tl.to(el, { opacity: 0, duration: 1, ease: "power2.in" });
+      if (rl) tl.to(rl, { strokeDashoffset: L || 200, duration: 1, ease: "power2.in" }, "<");
+      return;
+    }
 
     /* La scene doit etre invisible AVANT sa bande et APRES. Une ligne de temps
        en scrub est bloquee a sa progression 0 avant la bande et a 1 apres :
        il suffit donc qu'elle commence et finisse a opacite nulle pour que la
        scene n'existe que pendant son plan. Sans ca les six scenes se
        superposent a l'ecran, ce qui est exactement ce qui arrivait. */
-    if (i === 0) gsap.set(el, { opacity: 1 });   // sa bande commence a zero
-    else tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 0);
+    tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 0);
 
     // --- l'entree, une unite -------------------------------------------------
     if (id === "s4"){
@@ -529,9 +549,12 @@ function film(){
     }, { threshold: 0 }).observe(stage);
   }
 
+  // Un resize arrive en rafale : un seul recalcul par image affichee.
+  var resizeRaf = null;
   window.addEventListener("resize", function(){
-    if (!scrubOn) return;
-    taille(); auScroll();
+    if (!scrubOn || resizeRaf !== null) return;
+    resizeRaf = requestAnimationFrame(function(){ resizeRaf = null; taille(); auScroll() });
+    setTimeout(function(){ if (resizeRaf !== null){ cancelAnimationFrame(resizeRaf); resizeRaf = null; taille(); auScroll() } }, 200);
   }, { passive: true });
 
   appliquerMode();
@@ -686,7 +709,11 @@ function grille(){
 
   var mmg = gsap.matchMedia();
   mmg.add("(prefers-reduced-motion: no-preference)", function(){
-    gsap.set(cartes, { opacity: 0, y: 26 });
+    /* La carte porte une transition CSS sur transform, pour son survol. Si elle
+       reste active, chaque valeur que GSAP ecrit a chaque image est elle-meme
+       ré-animee en 0,45 s avec rebond : l'entree trainait et tremblait. On la
+       coupe le temps de l'entree, puis on rend la main au CSS. */
+    gsap.set(cartes, { opacity: 0, y: 26, transition: "none" });
     ScrollTrigger.batch(cartes, {
       start: "top 88%",
       once: true,                       // une carte déjà entrée ne rejoue pas
@@ -694,7 +721,8 @@ function grille(){
       onEnter: function(lot){
         gsap.to(lot, {
           opacity: 1, y: 0, duration: 0.82,
-          stagger: 0.07, ease: "power3.out", overwrite: true
+          stagger: 0.07, ease: "power3.out", overwrite: true,
+          onComplete: function(){ gsap.set(lot, { clearProps: "transition,transform,opacity" }) }
         });
       }
     });

@@ -42,6 +42,14 @@
      lit comme une vitrine eclairee, ce qui est une figure courante sur les
      sites sombres. */
   --surface-produit:#FFFFFF;
+  /* Ce qui se pose SUR l'encre : texte des boutons pleins, puce cochee, toast.
+     Code en dur a #fff partout, il devenait blanc sur blanc en sombre, ou
+     l'encre est claire : la puce "256 Go" cochee etait illisible. */
+  --on-ink:#FFFFFF;
+  --ink-hover:#000000;     /* survol d'un bouton plein */
+  --tint:rgba(11,12,14,.055);   /* fond de survol des boutons discrets */
+  --btn-2-bg:rgba(255,255,255,.7);
+  --err:#B42318;           /* erreurs de formulaire, 6,1:1 sur blanc */
   --gut:clamp(20px,5vw,64px);
   --maxw:1240px;
 }
@@ -81,6 +89,11 @@
   --hairline-strong:rgba(244,244,242,.42);
   --glass:rgba(22,24,28,.74);
   --surface-produit:#F0F0EE;
+  --on-ink:#0B0C0E;
+  --ink-hover:#FFFFFF;
+  --tint:rgba(244,244,242,.09);
+  --btn-2-bg:rgba(244,244,242,.05);
+  --err:#FF8A80;           /* 8,4:1 sur le panneau sombre */
 
   /* Une ombre portee ne se voit pas sur du sombre : c'est la lumiere du bord
      superieur qui donne le relief. */
@@ -89,35 +102,35 @@
 }
 :root{color-scheme:light}
 
-/* Le bouton principal s'inverse : clair sur fond sombre. */
-:root[data-theme="dark"] .btn-1,
-:root[data-theme="dark"] .navcta,
-:root[data-theme="dark"] .card .add,
-:root[data-theme="dark"] .menu-cta{background:var(--ink);color:var(--canvas)!important}
-:root[data-theme="dark"] .btn-1:hover,
-:root[data-theme="dark"] .navcta:hover{background:#fff}
+/* Le bouton principal s'inverse tout seul : il lit --ink et --on-ink, qui
+   s'echangent avec le theme. Plus de surcharge en !important par bouton. */
 :root[data-theme="dark"] .navin{background:rgba(22,24,28,.82)}
 :root[data-theme="dark"] .menu{background:rgba(11,12,14,.97)}
 :root[data-theme="dark"] .navpill{background:rgba(244,244,242,.09)}
-/* Tout ce qui est pose sur une surface produit garde une encre sombre. */
+/* Les ilots clairs : la scene du heros et les surfaces produit restent claires
+   dans les deux themes (voir plus haut). Au lieu de recolorer chaque enfant un
+   par un, on y remet les jetons du theme clair : texte, boutons, anneau,
+   silhouettes et mentions suivent d'eux-memes. */
+:root[data-theme="dark"] .stage,
 :root[data-theme="dark"] .pvis,
-:root[data-theme="dark"] .pic{color:#0B0C0E}
+:root[data-theme="dark"] .pic,
+:root[data-theme="dark"] .panvis{
+  --ink:#0B0C0E;--ink-2:#4A4E56;--ink-3:#686C74;
+  --hairline:rgba(11,12,14,.11);--hairline-strong:rgba(11,12,14,.26);
+  --on-ink:#FFFFFF;--ink-hover:#000000;--tint:rgba(11,12,14,.055);
+  --btn-2-bg:rgba(255,255,255,.7);
+  color:var(--ink)}
 :root[data-theme="dark"] .sec-alt{background:var(--section)}
-:root[data-theme="dark"] .cat,
-:root[data-theme="dark"] .card{background:var(--panel)}
+:root[data-theme="dark"] .cat{background:var(--panel)}
+/* Une marche au-dessus de la section blanche/panneau qui les porte. */
+:root[data-theme="dark"] .card{background:var(--panel-2)}
 :root[data-theme="dark"] .badge{background:rgba(244,244,242,.07)}
-:root[data-theme="dark"] .btn-2{background:rgba(244,244,242,.05)}
-:root[data-theme="dark"] .btn-2:hover{background:rgba(244,244,242,.11);border-color:var(--ink)}
+:root[data-theme="dark"] .btn-2:hover{background:rgba(244,244,242,.11)}
 :root[data-theme="dark"] .dust i{background:#F4F4F2;opacity:.14}
 /* Le logo est un PNG a fond transparent dont l'encre est quasi noire (29,29,31).
    Sur fond sombre il devient invisible. Un invert le rend clair sans toucher au
    fond, qui est transparent : pas besoin d'un second fichier a maintenir. */
 :root[data-theme="dark"] .brand img{filter:invert(1) brightness(1.06)}
-/* la scene du heros reste claire dans les deux themes : voir plus haut */
-:root[data-theme="dark"] .still .stillin{color:#0B0C0E}
-:root[data-theme="dark"] .scene{color:#0B0C0E}
-:root[data-theme="dark"] .scene .sub{color:#4A4E56}
-:root[data-theme="dark"] .scene .kick{color:#4A4E56}
 
 /* Le passage d'un theme a l'autre s'adoucit, mais jamais pendant le chargement
    ni sur les elements animes au defilement. */
@@ -230,9 +243,9 @@ body.ready .navin{transform:none;opacity:1}
 }
 .navcta{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;
   padding:10px 18px;border-radius:999px;
-  background:var(--ink);color:#fff;font-weight:700;font-size:.86rem;
+  background:var(--ink);color:var(--on-ink);font-weight:700;font-size:.86rem;
   transition:transform .35s var(--spring),background .35s var(--precise)}
-.navcta:hover{background:#000;transform:translateY(-2px);box-shadow:var(--shadow-2)}
+.navcta:hover{background:var(--ink-hover);transform:translateY(-2px);box-shadow:var(--shadow-2)}
 /* ---- le menu hamburger, sous 900px ----
    Sous cette largeur la barre de liens disparait : sans ce menu il n'y avait
    plus aucun moyen d'atteindre les pages categorie depuis un telephone. */
@@ -291,7 +304,7 @@ body.ready .navin{transform:none;opacity:1}
 .menu-in a.on{color:var(--ink)}
 .menu-in a:hover,.menu-in a:focus-visible{color:var(--ink)}
 .menu-cta{margin-top:22px;justify-content:center;min-height:52px;border-radius:999px;
-  background:var(--ink);color:#fff!important;border-bottom:0!important;
+  background:var(--ink);color:var(--on-ink)!important;border-bottom:0!important;
   font-family:var(--body)!important;font-size:.98rem!important;font-weight:700}
 /* Les liens arrivent en cascade. Le decalage est retire une fois ouvert, sinon
    chaque survol garderait le retard de sa position dans la liste. */
@@ -314,9 +327,9 @@ body.menu-ouvert{overflow:hidden}
   text-shadow:none;white-space:nowrap;
   transition:transform .35s var(--spring),
              background .35s var(--precise),border-color .35s var(--precise)}
-.btn-1{background:var(--ink);color:#fff}
-.btn-1:hover{background:#000;transform:translateY(-2px);box-shadow:var(--shadow-2)}
-.btn-2{border:1px solid var(--hairline-strong);color:var(--ink);background:rgba(255,255,255,.7)}
+.btn-1{background:var(--ink);color:var(--on-ink)}
+.btn-1:hover{background:var(--ink-hover);transform:translateY(-2px);box-shadow:var(--shadow-2)}
+.btn-2{border:1px solid var(--hairline-strong);color:var(--ink);background:var(--btn-2-bg)}
 .btn-2:hover{border-color:var(--ink);transform:translateY(-2px);background:var(--panel)}
 .btn svg{width:17px;height:17px;flex:0 0 auto}
 /* Au doigt, toute cible fait au moins 44 par 44. Les icones panier et favoris
@@ -513,6 +526,22 @@ body.menu-ouvert{overflow:hidden}
 .scene.at-right .hrow{justify-content:flex-end}
 .hrow .btn{padding:13px 22px;font-size:.88rem}
 
+/* La sortie du film. 500vh de defilement avant les produits, c'est beaucoup
+   quand on sait deja ce qu'on vient acheter : ce lien est la des la premiere
+   image, discret, en bas de la scene, et saute directement au catalogue. */
+.saut{position:absolute;left:50%;bottom:clamp(16px,3.2vh,30px);z-index:3;
+  transform:translateX(-50%);
+  display:inline-flex;align-items:center;gap:8px;padding:10px 16px;min-height:44px;
+  border-radius:999px;border:1px solid var(--hairline-strong);background:var(--btn-2-bg);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  color:var(--ink-2);font-family:var(--mono);font-size:.66rem;font-weight:500;
+  letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;
+  transition:color var(--t-micro) var(--precise),border-color var(--t-micro) var(--precise)}
+.saut svg{width:11px;height:11px}
+.saut:hover,.saut:focus-visible{color:var(--ink);border-color:var(--ink)}
+.saut:hover svg{animation:sautbas 1s var(--glide) 1}
+@keyframes sautbas{50%{transform:translateY(3px)}}
+
 /* le texte du héros statique, lui, reste centré */
 .htitle{font-size:clamp(1.9rem,4vw,3.4rem);max-width:24ch;margin:0 auto}
 .htitle.sm{font-size:clamp(1.6rem,3.2vw,2.6rem);max-width:26ch}
@@ -573,6 +602,7 @@ body.menu-ouvert{overflow:hidden}
              linear-gradient(to right,transparent 0,#000 5%,#000 95%,transparent 100%);
   mask-composite:intersect}
 .stillin{position:relative;z-index:2;max-width:min(94vw,760px);text-shadow:var(--tshadow);
+  margin-top:clamp(-12px,-1vh,-4px)}
 
 /* ---- l'entree du heros statique (telephone et tablette) ----
    Le defilement image par image est coupe sur ces ecrans, et le heros restait
@@ -594,12 +624,14 @@ body.ready .stillin>*:nth-child(5){transition-delay:620ms}
    jamais et chaque survol garde le retard de sa position, pour toujours. */
 body.pose .stillin>*:nth-child(n),
 body.pose .still .stillimg{transition-delay:0ms}
-  margin-top:clamp(-12px,-1vh,-4px)}
 
 /* ============================================================
    7. SECTIONS
    ============================================================ */
-.sec{position:relative;z-index:1;padding:clamp(88px,13vh,150px) 0;background:var(--canvas)}
+.sec{position:relative;z-index:1;padding:clamp(72px,11vh,128px) 0;background:var(--canvas)}
+/* La grille produit suit directement l'en-tete de page : pas besoin d'une
+   seconde respiration pleine avant les produits. */
+.sec-grid{padding-top:clamp(36px,5vh,56px)}
 .sec-alt{background:var(--section)}
 .sec-paper{background:var(--panel)}
 
@@ -619,6 +651,11 @@ body.pose .still .stillimg{transition-delay:0ms}
 .in .rise,.rise.in{opacity:1;transform:none}
 .st>*{opacity:0;transform:translateY(24px);
   transition:opacity .85s var(--glide),transform .85s var(--glide)}
+/* Pendant l'entree, cette transition doit gagner sur celle que l'enfant
+   declare pour son survol (.cat en ressort, sans opacite) : sinon l'opacite
+   saute d'un coup et le transform rebondit. Une fois .done posee, le survol
+   retrouve la sienne. */
+.st:not(.done)>*{transition:opacity .85s var(--glide),transform .85s var(--glide)}
 .st.in>*{opacity:1;transform:none}
 .st.in>*:nth-child(1){transition-delay:0ms}
 .st.in>*:nth-child(2){transition-delay:80ms}
@@ -690,7 +727,7 @@ body.pose .still .stillimg{transition-delay:0ms}
   transform:scaleX(var(--p,0));transform-origin:left center}
 .holdlbl{position:relative;z-index:2}
 .holdbtn.done{border-color:var(--ink);color:var(--ink);background:var(--ink)}
-.holdbtn.done .holdlbl{color:#fff}
+.holdbtn.done .holdlbl{color:var(--on-ink)}
 .holdbtn.done .holdfill{background:transparent}
 .holdnote{margin-top:14px;color:var(--ink-3);font-size:.82rem;text-align:center;
   opacity:1;transition:opacity .4s var(--precise)}
@@ -764,7 +801,7 @@ body.pose .still .stillimg{transition-delay:0ms}
    visible et atteignable au clavier et au doigt : il ne depend pas du survol
    pour exister, seulement pour se detacher. Le prix, lui, ne bouge pas. */
 .card .add{margin-top:13px;padding:11px 16px;border-radius:999px;text-align:center;
-  background:var(--ink);color:#fff;font-weight:700;font-size:.83rem;
+  background:var(--ink);color:var(--on-ink);font-weight:700;font-size:.83rem;
   opacity:.86;transform:translateY(4px);
   transition:opacity var(--t-ui,320ms) var(--precise),
              transform var(--t-ui,320ms) var(--spring),
@@ -899,7 +936,7 @@ body.pose .still .stillimg{transition-delay:0ms}
   .canvas-wrap #film-canvas,.plate{top:32%}
   .scene,.scene.at-left,.scene.at-right{
     left:0;right:0;width:auto;top:auto;bottom:0;height:58%;
-    padding:0 var(--gut) 6vh;text-align:left;justify-content:flex-end}
+    padding:0 var(--gut) calc(4vh + 64px);text-align:left;justify-content:flex-end}
   .scene.at-right .sub{margin-left:0}
   .scene.at-right .hrow,.scene.at-left .hrow{justify-content:flex-start}
   .headline,#s2 .headline,#s3 .headline,#s4 .headline{
@@ -918,7 +955,7 @@ body.pose .still .stillimg{transition-delay:0ms}
   .hero{height:auto}
   .stage{position:relative;height:auto;min-height:100svh;display:grid;place-items:center;
     padding:112px 0 74px}
-  .bands,.ring,.canvas-wrap,.scrim{display:none!important}
+  .bands,.ring,.canvas-wrap,.scrim,.saut{display:none!important}
   .still{display:grid;position:relative;inset:auto}
 }
 
@@ -946,7 +983,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
    17. PAGES CATÉGORIE
    ============================================================ */
 .phead{position:relative;z-index:1;background:var(--canvas);
-  padding:clamp(130px,17vh,190px) 0 clamp(52px,7vh,84px)}
+  padding:clamp(118px,15vh,164px) 0 clamp(36px,5vh,60px)}
 .phead::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.75;
   background-image:linear-gradient(var(--hairline) 1px,transparent 1px),
                    linear-gradient(90deg,var(--hairline) 1px,transparent 1px);
@@ -961,7 +998,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 .crumb span[aria-hidden]{margin:0 6px;opacity:.5}
 .phead h1{font-size:clamp(2.1rem,5.4vw,4rem);max-width:17ch;margin-top:14px}
 .plede{margin-top:22px;max-width:56ch;color:var(--ink-2);font-size:clamp(1rem,1.5vw,1.1rem)}
-.pstats{display:block;margin-top:30px;color:var(--ink-3)}
+.pstats{display:block;margin-top:22px;color:var(--ink-3)}
 
 .grid{display:grid;gap:16px;margin-top:clamp(10px,2vw,20px);
   grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
@@ -991,12 +1028,14 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 .navic{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;
   border-radius:999px;color:var(--ink-2);
   transition:background .35s var(--precise),color .35s var(--precise)}
-.navic:hover,.navic:focus-visible{background:rgba(11,12,14,.055);color:var(--ink)}
+.navic:hover,.navic:focus-visible{background:var(--tint);color:var(--ink)}
 .navic svg{width:19px;height:19px}
 .pastille{position:absolute;top:2px;right:1px;min-width:17px;height:17px;padding:0 4px;
   display:grid;place-items:center;border-radius:999px;
   background:var(--ink);color:var(--canvas);font-family:var(--mono);font-size:.6rem;font-weight:500;
   line-height:1;border:2px solid var(--canvas)}
+/* display:grid bat l'attribut hidden : un panier vide affichait une pastille 0. */
+.pastille[hidden]{display:none}
 @media (max-width:520px){.navcta .ctatxt{display:none}.navcta{padding:10px 13px}}
 
 /* ============================================================
@@ -1005,7 +1044,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 .toast{position:fixed;left:50%;bottom:24px;z-index:300;
   display:flex;align-items:center;gap:16px;max-width:min(92vw,460px);
   padding:14px 20px;border-radius:14px;
-  background:var(--ink);color:#fff;box-shadow:var(--shadow-2);
+  background:var(--ink);color:var(--on-ink);box-shadow:var(--shadow-2);
   font-size:.92rem;
   transform:translate(-50%,140%);opacity:0;pointer-events:none;
   transition:transform .5s var(--spring),opacity .35s var(--precise)}
@@ -1016,6 +1055,9 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
    20. FICHE PRODUIT
    ============================================================ */
 .phead-court{padding:clamp(112px,14vh,140px) 0 0}
+/* Fiche, panier, favoris : l'en-tete court ne porte qu'un fil d'Ariane, le
+   contenu commence juste dessous au lieu d'une pleine respiration de section. */
+.phead-court+.sec{padding-top:clamp(20px,3vh,36px)}
 .pgrid{display:grid;gap:clamp(30px,5vw,64px);grid-template-columns:1fr;align-items:start;
   margin-top:clamp(20px,3vw,34px)}
 @media (min-width:900px){.pgrid{grid-template-columns:1.05fr .95fr}}
@@ -1050,7 +1092,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
   font-size:.88rem;font-weight:500;
   transition:border-color .3s var(--precise),background .3s var(--precise),color .3s var(--precise)}
 .chip2 input:hover+span{border-color:var(--ink)}
-.chip2 input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip2 input:checked+span{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
 .chip2 input:focus-visible+span{outline:2px solid var(--ink);outline-offset:3px}
 
 .achat{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:30px}
@@ -1058,7 +1100,8 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
   border-radius:999px;background:var(--panel);overflow:hidden}
 .qbtn{width:44px;height:48px;display:grid;place-items:center;font-size:1.15rem;color:var(--ink-2);
   transition:background .3s var(--precise),color .3s var(--precise)}
-.qbtn:hover{background:rgba(11,12,14,.055);color:var(--ink)}
+.qbtn:hover:not(:disabled){background:var(--tint);color:var(--ink)}
+.qbtn:disabled{opacity:.35;cursor:not-allowed}
 .qval{min-width:38px;text-align:center;font-family:var(--mono);font-size:.94rem;font-weight:500}
 .btn-fav{border:1px solid var(--hairline-strong);background:var(--panel);color:var(--ink);
   padding:15px 22px;border-radius:999px;display:inline-flex;align-items:center;gap:9px;
@@ -1109,7 +1152,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
   grid-template-areas:"vis txt qte prix"}}
 .panline:first-child{border-top:1px solid var(--hairline)}
 .panvis{grid-area:vis;display:grid;place-items:center;height:88px;
-  background:var(--panel);border:1px solid var(--hairline);border-radius:12px;padding:8px}
+  background:var(--surface-produit);border:1px solid var(--hairline);border-radius:12px;padding:8px}
 .panvis img{max-height:70px;width:auto}
 .panvis .sil{height:70px}
 .panvis .sil svg{max-height:70px}
@@ -1136,6 +1179,54 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 .rectotal span{font-weight:700}
 .rectotal b{font-family:var(--mono);font-size:1.15rem;letter-spacing:.02em}
 .recnote{margin-top:16px;color:var(--ink-3);font-size:.82rem;line-height:1.7}
+
+/* ---- le panier comme parcours : articles, livraison, recapitulatif ---- */
+#pan-titre{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px}
+#pan-titre:focus{outline:none}
+.pan-nb{color:var(--ink-3);letter-spacing:.1em}
+.panmain{min-width:0;display:grid;gap:clamp(36px,5vw,56px)}
+.panlist{list-style:none;margin:0;padding:0}
+.panunit{margin-top:4px;color:var(--ink-3);font-size:.8rem}
+.recap .btn-full svg{width:18px;height:18px}
+
+.livraison{margin:0;padding:clamp(22px,3vw,32px);min-width:0;
+  border:1px solid var(--hairline);border-radius:18px;background:var(--panel)}
+.livraison legend{float:left;width:100%;padding:0;margin:0 0 6px;
+  font-family:var(--display);font-weight:600;letter-spacing:-.02em;font-size:1.3rem;line-height:1.2}
+.livraison legend+*{clear:both}
+.liv-intro{color:var(--ink-2);font-size:.9rem}
+.champs{display:grid;gap:18px 16px;margin-top:22px;grid-template-columns:1fr}
+@media (min-width:640px){.champs{grid-template-columns:1fr 1fr}
+  .champ:nth-child(2),.champ-large{grid-column:1/-1}}
+.champ{display:flex;flex-direction:column;min-width:0}
+.champ label{margin-bottom:7px;font-size:.88rem;font-weight:700;color:var(--ink)}
+.req{color:var(--err);font-weight:700}
+.fac{margin-left:4px;color:var(--ink-3);font-weight:400;font-size:.8rem}
+.champ input,.champ textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;
+  border:1px solid var(--hairline-strong);background:var(--canvas);color:var(--ink);
+  font:inherit;font-size:1rem;          /* 16px : iOS ne zoome pas au focus */
+  transition:border-color var(--t-micro) var(--precise),box-shadow var(--t-micro) var(--precise)}
+.champ textarea{resize:vertical;min-height:92px;line-height:1.5}
+.champ input::placeholder,.champ textarea::placeholder{color:var(--ink-3);opacity:1}
+.champ input:hover,.champ textarea:hover{border-color:var(--ink-2)}
+.champ input:focus,.champ textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px var(--tint)}
+.champ.ko input,.champ.ko textarea{border-color:var(--err)}
+.champ.ko input:focus,.champ.ko textarea:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--err) 22%,transparent)}
+.indice{margin-top:6px;color:var(--ink-3);font-size:.8rem;line-height:1.5}
+.compteur{margin-top:6px;align-self:flex-end;color:var(--ink-3);letter-spacing:.06em}
+.compteur.proche{color:var(--ink)}
+.err{color:var(--err);font-size:.84rem;font-weight:500;line-height:1.45}
+.err:not(:empty){margin-top:7px}
+.err:not(:empty)::before{content:"! ";font-weight:700}
+.err-form:not(:empty){margin-top:12px}
+.liv-note{margin-top:20px;padding-top:16px;border-top:1px solid var(--hairline);
+  color:var(--ink-3);font-size:.8rem;line-height:1.6}
+.vide-2{margin:18px 0 0!important}
+.vide-2 a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+.vide-2 a:hover{color:var(--ink)}
+/* Telephone : la recap n'est plus collante, elle suit la livraison, et le
+   bouton de commande reste la derniere chose, a pleine largeur. */
+@media (max-width:939px){.recap{position:static}}
 
 /* ============================================================
    22. ETATS VIDES
