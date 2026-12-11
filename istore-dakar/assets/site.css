@@ -2,6 +2,9 @@
    1. JETONS : noir et blanc, le blanc domine
    ============================================================ */
 :root{
+  color-scheme: light dark;
+  &:has(> head > meta[name="color-scheme"][content="dark"]){color-scheme:dark}
+  &:has(> head > meta[name="color-scheme"][content="light"]){color-scheme:light}
   --canvas:#FAFAF8;        /* la page : un cheveu sous le blanc pur */
   --section:#F2F1ED;       /* section alternée */
   --panel:#FFFFFF;         /* cartes et surfaces relevées */
@@ -308,13 +311,18 @@ body.ready .navin{transform:none;opacity:1}
   font-family:var(--body)!important;font-size:.98rem!important;font-weight:700}
 /* Les liens arrivent en cascade. Le decalage est retire une fois ouvert, sinon
    chaque survol garderait le retard de sa position dans la liste. */
-.menu.open .menu-in a:nth-child(1){transition-delay:40ms}
-.menu.open .menu-in a:nth-child(2){transition-delay:80ms}
-.menu.open .menu-in a:nth-child(3){transition-delay:120ms}
-.menu.open .menu-in a:nth-child(4){transition-delay:160ms}
-.menu.open .menu-in a:nth-child(5){transition-delay:200ms}
-.menu.open .menu-in a:nth-child(6){transition-delay:240ms}
-.menu.open .menu-in a:nth-child(7){transition-delay:280ms}
+@supports (animation-delay: calc(sibling-index() * 0.1s)) {
+  .menu.open .menu-in a{transition-delay:calc(sibling-index() * 40ms)}
+}
+@supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+  .menu.open .menu-in a:nth-child(1){transition-delay:40ms}
+  .menu.open .menu-in a:nth-child(2){transition-delay:80ms}
+  .menu.open .menu-in a:nth-child(3){transition-delay:120ms}
+  .menu.open .menu-in a:nth-child(4){transition-delay:160ms}
+  .menu.open .menu-in a:nth-child(5){transition-delay:200ms}
+  .menu.open .menu-in a:nth-child(6){transition-delay:240ms}
+  .menu.open .menu-in a:nth-child(7){transition-delay:280ms}
+}
 .menu.open.pose .menu-in a:nth-child(n){transition-delay:0ms}
 body.menu-ouvert{overflow:hidden}
 @media (max-width:420px){.brand b{display:none}}
@@ -614,11 +622,16 @@ body.menu-ouvert{overflow:hidden}
   transition:opacity var(--t-reveal) var(--glide),transform var(--t-reveal) var(--glide)}
 body.ready .still .stillimg,body.ready .stillin>*{opacity:1;transform:none}
 body.ready .still .stillimg{transition-delay:60ms}
-body.ready .stillin>*:nth-child(1){transition-delay:220ms}
-body.ready .stillin>*:nth-child(2){transition-delay:320ms}
-body.ready .stillin>*:nth-child(3){transition-delay:420ms}
-body.ready .stillin>*:nth-child(4){transition-delay:520ms}
-body.ready .stillin>*:nth-child(5){transition-delay:620ms}
+@supports (animation-delay: calc(sibling-index() * 0.1s)) {
+  body.ready .stillin>*{transition-delay:calc(120ms + sibling-index() * 100ms)}
+}
+@supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+  body.ready .stillin>*:nth-child(1){transition-delay:220ms}
+  body.ready .stillin>*:nth-child(2){transition-delay:320ms}
+  body.ready .stillin>*:nth-child(3){transition-delay:420ms}
+  body.ready .stillin>*:nth-child(4){transition-delay:520ms}
+  body.ready .stillin>*:nth-child(5){transition-delay:620ms}
+}
 /* Les retards sont retires une fois l'entree jouee. La regle doit egaler ou
    battre la specificite des :nth-child qu'elle retire, sinon elle ne s'applique
    jamais et chaque survol garde le retard de sa position, pour toujours. */
@@ -657,12 +670,17 @@ body.pose .still .stillimg{transition-delay:0ms}
    retrouve la sienne. */
 .st:not(.done)>*{transition:opacity .85s var(--glide),transform .85s var(--glide)}
 .st.in>*{opacity:1;transform:none}
-.st.in>*:nth-child(1){transition-delay:0ms}
-.st.in>*:nth-child(2){transition-delay:80ms}
-.st.in>*:nth-child(3){transition-delay:160ms}
-.st.in>*:nth-child(4){transition-delay:240ms}
-.st.in>*:nth-child(5){transition-delay:320ms}
-.st.in>*:nth-child(6){transition-delay:400ms}
+@supports (animation-delay: calc(sibling-index() * 0.1s)) {
+  .st.in>*{transition-delay:calc((sibling-index() - 1) * 80ms)}
+}
+@supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+  .st.in>*:nth-child(1){transition-delay:0ms}
+  .st.in>*:nth-child(2){transition-delay:80ms}
+  .st.in>*:nth-child(3){transition-delay:160ms}
+  .st.in>*:nth-child(4){transition-delay:240ms}
+  .st.in>*:nth-child(5){transition-delay:320ms}
+  .st.in>*:nth-child(6){transition-delay:400ms}
+}
 .st.done>*,.st.done>*:nth-child(n){transition-delay:0ms!important}
 
 /* ============================================================
@@ -693,11 +711,16 @@ body.pose .still .stillimg{transition-delay:0ms}
   opacity:0;transform:translateY(16px);
   transition:opacity .9s var(--glide),transform .9s var(--glide)}
 .plan.in .slab{opacity:1;transform:none}
-.plan.in .slab:nth-of-type(2){transition-delay:.08s}
-.plan.in .slab:nth-of-type(3){transition-delay:.16s}
-.plan.in .slab:nth-of-type(4){transition-delay:.24s}
-.plan.in .slab:nth-of-type(5){transition-delay:.32s}
-.plan.in .slab:nth-of-type(6){transition-delay:.4s}
+@supports (animation-delay: calc(sibling-index() * 0.1s)) {
+  .plan.in .slab{transition-delay:calc((sibling-index() - 1) * .08s)}
+}
+@supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+  .plan.in .slab:nth-of-type(2){transition-delay:.08s}
+  .plan.in .slab:nth-of-type(3){transition-delay:.16s}
+  .plan.in .slab:nth-of-type(4){transition-delay:.24s}
+  .plan.in .slab:nth-of-type(5){transition-delay:.32s}
+  .plan.in .slab:nth-of-type(6){transition-delay:.4s}
+}
 .chiplight{animation:chippulse 5.5s ease-in-out infinite;animation-delay:-1.4s}
 @keyframes chippulse{0%,100%{opacity:.1}50%{opacity:.28}}
 

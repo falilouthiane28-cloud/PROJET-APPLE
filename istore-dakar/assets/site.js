@@ -629,6 +629,8 @@ function theme(){
     racine.classList.add("theme-anim");
     var vers = racine.getAttribute("data-theme") === "dark" ? "light" : "dark";
     racine.setAttribute("data-theme", vers);
+    var m = document.querySelector('meta[name="color-scheme"]');
+    if (m) m.content = vers;
     try { localStorage.setItem("theme", vers) } catch(e){}
     libelle();
     setTimeout(function(){ racine.classList.remove("theme-anim") }, 500);
@@ -639,7 +641,10 @@ function theme(){
     var choisi = null;
     try { choisi = localStorage.getItem("theme") } catch(err){}
     if (choisi) return;
-    racine.setAttribute("data-theme", e.matches ? "dark" : "light");
+    var t = e.matches ? "dark" : "light";
+    racine.setAttribute("data-theme", t);
+    var m = document.querySelector('meta[name="color-scheme"]');
+    if (m) m.content = t;
     libelle();
   }
   if (sys.addEventListener) sys.addEventListener("change", suitSysteme);

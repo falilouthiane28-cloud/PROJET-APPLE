@@ -158,7 +158,7 @@ function toast(txt, lien){
     el.id = "toast"; el.className = "toast"; el.setAttribute("role","status");
     document.body.appendChild(el);
   }
-  el.innerHTML = "";
+  el.replaceChildren();
   var s = document.createElement("span"); s.textContent = txt; el.appendChild(s);
   if (lien){
     var a = document.createElement("a"); a.href = lien.href; a.textContent = lien.txt; el.appendChild(a);
